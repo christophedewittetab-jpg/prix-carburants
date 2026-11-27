@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prix Carburants - Esso Cambrin</title>
+  <style>
+    body { font-family: sans-serif; display: flex; justify-content: center; padding: 40px 20px; background: #f4f4f9; }
+    .carte { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 380px; width: 100%; text-align: center; }
+    .prix { font-size: 32px; color: #d9232e; font-weight: bold; margin: 15px 0; }
+    .maj { font-size: 13px; color: #666; }
+  </style>
+</head>
+<body>
+
+  <div class="carte" id="affichage">
+    Chargement du tarif SP95-E10 à Cambrin...
+  </div>
+
+  <script>
+    fetch("https://economie.gouv.fr")
+      .then(r => r.json())
+      .then(d => {
+        const s = d.results && d.results[0];
+        let prix = s ? s.e10_prix : null;
+        if (!prix && s && s.prix) {
+          const liste = typeof s.prix === "string" ? JSON.parse(s.prix) : s.prix;
+          const e10 = liste.find(p => p["@nom"] === "E10");
+          if (e10) prix = e10["@valeur"];
+        }
+        const dateMaj = (s && s.e10_maj) ? new Date(s.e10_maj).toLocaleDateString('fr-FR') : "aujourd'hui";
+        
+        document.getElementById("affichage").innerHTML = prix 
+          ? `<h2>Esso Express - Cambrin</h2>
+             <div>Carburant : <strong>SP95-E10</strong></div>
+             <div class="prix">${prix} €/L</div>
+             <div class="maj">Mis à jour le ${dateMaj}</div>`
+          : `<h2>Esso Express - Cambrin</h2><p>Tarif SP95-E10 non déclaré actuellement.</p>`;
+      })
+      .catch(() => {
+        document.getElementById("affichage").innerText = "Impossible de récupérer le tarif.";
+      });
+  </script>
+
+</body>
+</html>
